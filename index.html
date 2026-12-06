@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo · the public voice on AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#e8f1f8;--mut:#8ea4b8;--bg:#07131f;--card:#0f2336;--c2:#12293e;--ac:#ff5d73;--ac2:#2fffa5;--ac3:#4ea8ff;--line:#ffffff1f;--glow:#2fffa555}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#0d2a3d 0,transparent 60%),var(--bg);color:var(--ink);line-height:1.4}
+header.top{background:#081827;border-bottom:1px solid var(--glow);box-shadow:0 0 24px #2fffa511;padding:0 20px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{font-weight:800;font-size:16px;padding:14px 0;white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;padding:16px 12px 13px;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--ac)}
+nav a:hover{color:var(--ink)}
+.pill{display:inline-block;white-space:nowrap;font-size:11px;padding:2px 9px;border-radius:99px;background:rgba(78,168,255,.16);color:var(--ac3);font-weight:700}
+.pill.ok{background:rgba(47,255,165,.14);color:var(--ac2)}.pill.warn{background:rgba(255,200,60,.16);color:#ffd166}.pill.bad{background:rgba(255,93,115,.15);color:var(--ac)}.pill.ink{background:var(--ac2);color:#07131f}
+main{max-width:1180px;margin:auto;padding:22px 16px 50px}
+.view{display:none}.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel h3{margin:0 0 8px;font-size:14px}
+.sub{color:var(--mut);font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.kpi b{font-size:30px;display:block;line-height:1.1}.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi.dark{background:linear-gradient(135deg,#0f2f3f,#0f2336);border-color:var(--glow);box-shadow:0 0 24px #2fffa522}.kpi.dark b{color:var(--ac2)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;text-align:center;font-weight:700;font-size:15px}
+.b-go{background:var(--ac2);color:#07131f;box-shadow:0 0 18px #2fffa544}.b-no{background:var(--ac);color:#07131f}.b-gr{background:#1b3248;color:var(--ink)}.b-ink{background:#16293c;color:var(--ac2);border:1px solid var(--glow)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{display:inline-block;width:auto;padding:9px 16px;font-size:13px}
+/* game menu */
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.gt{background:var(--c2);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative;display:flex;flex-direction:column;gap:8px}
+.gt h3{margin:0;font-size:16px}.gt .insp{font-size:11.5px;color:var(--mut)}
+.gt .mini{background:#0b1b2b;border:1px solid var(--line);border-radius:12px;padding:10px;height:210px;overflow:hidden;font-size:12px;display:flex;flex-direction:column;gap:7px;position:relative}
+.gt.locked .mini{opacity:.6;filter:grayscale(.5)}
+.gt.locked::after{content:"";position:absolute;inset:0;border-radius:18px;background:rgba(7,19,31,.4);cursor:not-allowed}
+.gt.play{border:2px solid var(--ac2);box-shadow:0 0 30px #2fffa530}.gt.play.big{grid-column:span 2}
+.gt.play .mini{height:210px}
+@media(max-width:620px){.gt.play.big{grid-column:auto}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.mrow{background:var(--c2);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.mrow .h{display:flex;justify-content:space-between;font-weight:600;font-size:11.5px;gap:6px}
+.mbar{height:7px;background:#1b3248;border-radius:4px;margin-top:5px;overflow:hidden}.mbar i{display:block;height:100%}
+.dots{letter-spacing:2px;color:var(--ac)}
+/* game panel */
+.gwrap{display:none;justify-content:center}
+.back{background:none;border:0;color:var(--mut);font-size:13px;padding:0 0 10px;font-weight:600}
+.screen{width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:22px;border-color:var(--glow);box-shadow:0 0 40px #2fffa518;min-height:600px;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:14px;position:relative;overflow:hidden}
+.top2{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);font-weight:600}
+.q{font-weight:800;font-size:21px;line-height:1.2}
+.prog{display:flex;gap:4px}.prog i{flex:1;height:5px;border-radius:3px;background:#1b3248}.prog i.on{background:var(--ac)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{color:var(--ink);border:1.5px solid var(--line);background:var(--c2);border-radius:10px;padding:9px 13px;font-size:14px}
+.opt.sel{background:var(--ac2);color:#07131f;border-color:var(--ac2)}
+.lbl{font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+input[type=text],textarea{color:var(--ink);width:100%;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--c2)}
+.scale5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale5 button{color:var(--ink);border:1.5px solid var(--line);background:var(--c2);border-radius:14px;padding:18px 0;font-size:22px;font-weight:800}
+.scale5 button:hover{background:var(--ac2);color:#07131f}
+.stage{position:relative;height:340px;margin:2px 8px}
+.card{position:absolute;inset:0;background:var(--c2);border:1px solid var(--line);border-radius:22px;padding:20px 16px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.1);touch-action:none;user-select:none;cursor:grab;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.card .emoji{font-size:58px}.card .h{font-weight:800;font-size:20px;line-height:1.25}.card .dom{position:absolute;top:14px;left:14px}
+.stamp{position:absolute;top:18px;font-weight:800;font-size:20px;border:3px solid;border-radius:8px;padding:2px 10px;opacity:0;pointer-events:none}
+.stamp.ok{right:14px;color:var(--ac2);transform:rotate(10deg)}.stamp.no{left:14px;color:var(--ac);transform:rotate(-10deg)}
+.swipe{display:flex;gap:10px}.swipe .btn{flex:1}
+.track{position:relative;height:10px;background:#1b3248;border-radius:6px;margin:8px 6px 2px}
+.track i{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;margin-left:-9px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.big{font-size:23px;font-weight:800;line-height:1.2}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+td.c,th.c{text-align:center}
+.chip{display:inline-block;min-width:48px;text-align:center;font-weight:800;border-radius:8px;padding:3px 9px}
+.hb2{position:relative;height:12px;background:#16293c;border-radius:6px;min-width:100px}
+.hb2 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.hb2 .raw{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.vs .s{border-radius:12px;padding:12px 6px}.vs .s b{font-size:28px;display:block;line-height:1}.vs .s span{font-size:12px}
+.gap{font-weight:800}.pos{color:var(--ac2)}.neg{color:var(--ac)}
+.tag{display:inline-block;font-size:11px;background:#1b3248;color:var(--ink);padding:1px 7px;border-radius:6px;margin:1px 2px 1px 0}
+.flash{animation:fl 2.4s ease-out}@keyframes fl{from{background:rgba(255,200,60,.16)}to{background:transparent}}
+.src{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.cov{display:grid;grid-template-columns:150px 1fr 36px;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+/* radar */
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.flow .st{flex:1;min-width:140px;background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}
+.flow .st small{display:block;font-weight:400;color:var(--mut);font-size:11.5px}
+.flow .st.simm{border-style:dashed;background:#14202e}
+.alert{border:2px solid #ffd16688;background:#14202e}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--c2);margin-bottom:8px;font-size:13.5px}
+.chk input{margin-top:3px;width:18px;height:18px}
+.log{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:#050d16;color:#9ff5d0;border-radius:12px;padding:12px;max-height:240px;overflow:auto;white-space:pre-wrap;margin-top:10px}
+.out{border-left:4px solid var(--ac3);background:#0d2236;border-radius:0 12px 12px 0;padding:12px;margin:10px 0;font-size:13.5px}
+.out h4{margin:0 0 6px}.brief{white-space:pre-wrap;font-size:13px}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.timeline{display:flex;gap:6px;margin-top:6px}
+
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.14em;color:var(--ac2);text-shadow:0 0 12px #2fffa566}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--ac2);display:inline-block;flex:none;animation:pl 1.8s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 #2fffa5aa}100%{box-shadow:0 0 0 14px transparent}}
+.chip,.kpi b,.big,.log,td.c,.gap{font-family:"JetBrains Mono",monospace}
+.screen::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 320deg,#2fffa51c 360deg);animation:sw 7s linear infinite;pointer-events:none;border-radius:50%}
+@keyframes sw{to{transform:rotate(360deg)}}
+.screen>*{position:relative}
+.card{box-shadow:0 0 26px #2fffa526;border-color:var(--glow)}
+.card .h{color:#fff}
+.panel,.kpi,.gt{box-shadow:0 0 0 1px #ffffff06}
+nav a.on{border-color:var(--ac2);color:var(--ac2)}
+.chk input{accent-color:#2fffa5}
+.alert{box-shadow:0 0 30px #ffd16622}
+.panel h2,.gt h3{font-weight:700}
+.drow{background:var(--c2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.drow .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.dctl{display:flex;align-items:center;gap:8px;flex:none}
+.dctl b{min-width:54px;text-align:center;font-family:"JetBrains Mono",monospace;color:var(--ac2)}
+.dbtn{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--glow);background:#16293c;color:var(--ac2);font-size:20px;font-weight:700;line-height:1}
+.dbtn:disabled{opacity:.3;cursor:not-allowed}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--mut);padding:8px 16px;border-radius:9px;font-weight:700;font-size:13.5px}
+.seg button.on{background:var(--ac2);color:#07131f}
+.rng{width:100%;accent-color:#2fffa5;height:28px;cursor:pointer}
+.drow .t b.dv{min-width:54px;text-align:right}
+</style></head><body>
+<header class="top">
+<div class="brand"><span class="pulse"></span>ECHO <span style="font-weight:400;color:var(--mut);font-size:12px">the public voice on AI</span></div>
+<nav id="nav">
+<a href="#play" data-v="play">Play</a>
+<a href="#dashboard" data-v="dashboard">Policymaker dashboard</a>
+<a href="#radar" data-v="radar">Radar &amp; actions</a>
+</nav>
+</header>
+<main>
+<section id="v-play" class="view"><div id="menu"></div><div class="gwrap" id="gwrap"><div style="width:100%;max-width:470px"><button class="back" id="backbtn">← All games</button><div class="screen" id="game"></div></div></div></section>
+<section id="v-dashboard" class="view"></section>
+<section id="v-radar" class="view"></section>
+</main>
+<script>
+
+"use strict";
+
+
+/* ============ constants ============ */
+const AGES=['18–24','25–34','35–44','45–54','55–64','65+'];
+const AGE_T=[.11,.19,.18,.16,.14,.22];
+const SEXES=['Female','Male','Another / prefer not to say'];
+const SEX_T=[.504,.496];
+const REGS=['Perth metro','South West & Peel','Wheatbelt & Great Southern','Mid West & Gascoyne','Pilbara & Kimberley','Goldfields-Esperance'];
+const REG_T=[.79,.09,.04,.025,.035,.02];
+const CARDS=[
+{id:'book',t:'task',dom:'Health',e:'📅🤖',h:'An AI books and reschedules your GP appointments',d:'Average wait drops from 9 days to 3.',base:.82},
+{id:'scan',t:'task',dom:'Health',e:'🩻🤖',h:'An AI reads your chest X-ray first, then a radiologist confirms it',d:'Results come back the same day.',base:.68},
+{id:'diag',t:'person',dom:'Health',e:'🩺🤖',h:'An AI diagnoses you at a remote clinic with no doctor on site',d:'The nearest GP is 3 hours away.',base:.31},
+{id:'mark',t:'person',dom:'Education',e:'📝🤖',h:"An AI marks your child's Year 9 English essay",d:'A teacher only spot-checks 1 in 10.',base:.42},
+{id:'hire',t:'person',dom:'Work',e:'💼🤖',h:'An AI screens job applications and rejects most before a human reads them',d:'You are one of 400 applicants.',base:.22},
+{id:'bail',t:'person',dom:'Justice',e:'⚖️🤖',h:'An AI recommends who gets bail to a magistrate',d:'The magistrate usually follows it.',base:.17},
+{id:'form',t:'task',dom:'Government',e:'📄🤖',h:'An AI turns a confusing government form into plain English',d:'You still submit it yourself.',base:.78},
+{id:'bus',t:'task',dom:'Transport',e:'🚌🤖',h:'An AI redesigns bus timetables using anonymous tap-on data',d:'Fewer empty buses, shorter waits.',base:.72},
+{id:'mine',t:'task',dom:'Industry',e:'⛏️🤖',h:'Driverless AI trucks run a Pilbara mine site',d:'Safer, but fewer driver roles.',base:.47},
+{id:'care',t:'person',dom:'Aged care',e:'🏥📹',h:'AI cameras watch aged-care residents to spot falls',d:'Residents are filmed in their rooms.',base:.36}
+];
+const THEMES=[
+['Jobs & work',/job|work|employ|career|replace|mine|hiring|apply|application/i],
+['Privacy & data',/privacy|data|surveill|camera|track|film/i],
+['Health care',/health|doctor|hospital|clinic|gp\b|scan|specialist|aged care/i],
+['Education',/school|teach|student|kid|child|learn|marks?|essay/i],
+['Fairness & bias',/bias|fair|discriminat|accent|equal/i],
+['Human oversight & rules',/human|appeal|accountab|responsib|regulat|law|oversight|rules/i],
+['Benefits & efficiency',/help|faster|efficien|save|useful|benefit|amazing|great|time/i],
+['Regional access',/regional|remote|country|outback|left out|pilbara|kimberley/i]
+];
+const COMMENTS=[
+"I'm fine with AI doing admin but I don't want it deciding who gets a job.",
+"Worried about my kids' schoolwork being marked by a machine with no teacher looking.",
+"Out in the country the nearest specialist is hours away, so AI reading scans would really help.",
+"Cameras and data collection everywhere feel like surveillance.",
+"There must be a human I can appeal to if the AI gets it wrong.",
+"It could save the health system heaps of time and money.",
+"Will AI take my job at the mine? Nobody is telling us anything.",
+"Governments should set the rules before this is rolled out, not after.",
+"AI is biased against people like me, accents, names, postcodes.",
+"Good tool for learning if teachers stay in charge.",
+"I don't understand it well enough to say, honestly.",
+"Bus timetables and booking stuff, sure. Anything about people, no.",
+"My data should stay mine and in Australia.",
+"Regional WA gets left out of everything, AI should not make that worse.",
+"Great for small business, saves me hours on paperwork.",
+"Not comfortable with aged care using cameras on my mum without asking.",
+"Hiring should always have a human reading the application.",
+"Faster GP bookings would be amazing."
+];
+const logit=p=>Math.log(p/(1-p)), sig=x=>1/(1+Math.exp(-x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>Math.round(x*100)+'%';
+const $=s=>document.querySelector(s);
+function codeComment(t){return THEMES.filter(x=>x[1].test(t)).map(x=>x[0]).slice(0,3)}
+
+/* ============ synthetic baseline (SAMPLE) ============ */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeSample(){
+  const r=mulberry(20261205), pick=(w)=>{let x=r()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1};
+  const nrm=()=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const ageSkew=[.30,.27,.14,.10,.09,.10],sexSkew=[.58,.40,.02],regSkew=[.88,.06,.015,.015,.015,.015];
+  const statedShift=[.7,.35,0,-.25,-.55,-.85], openAge=[.15,.08,0,-.05,-.12,-.2];
+  const rows=[];const now=Date.now();
+  for(let i=0;i<1240;i++){
+    const a=pick(ageSkew),s=pick(sexSkew),g=pick(regSkew);
+    const z=nrm()+openAge[a]*2-(s===0?.1:0)+(g>=4?-.1:0);
+    const stated=Math.max(1,Math.min(5,Math.round(3.1+.85*z+statedShift[a]+nrm()*.7)));
+    const sw=CARDS.map(c=>r()<sig(logit(c.base)+.9*z+nrm()*.6)?1:0).join('');
+    const o={id:'s'+i,sample:true,ts:now-Math.floor(r()*14*864e5),age:a,sex:s,reg:g,pc:'',stated,sw,rt:Math.round(2000+r()*3500),comment:''};
+    if(r()<.12)o.comment=COMMENTS[Math.floor(r()*COMMENTS.length)];
+    rows.push(o);
+  }
+  return rows;
+}
+const SAMPLE=makeSample();
+
+/* ============ storage adapter ============ */
+function makeStore(cfg){return {mode:'local',rows:[],mine:[],listeners:[],note:'',
+  emit(){this.listeners.forEach(f=>f())},
+  on(f){this.listeners.push(f)},
+  all(){const m=new Map();this.rows.forEach(r=>m.set(r.id,r));this.mine.forEach(r=>{if(!m.has(r.id))m.set(r.id,Object.assign({},r,{localOnly:true}))});return [...m.values()]},
+  async init(){
+    try{const l=localStorage.getItem(cfg.ls);if(l)this.mine=JSON.parse(l)}catch(e){}
+    try{
+      if(location.protocol.startsWith('http')){
+        const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
+        const res=await fetch(cfg.api,{signal:ctl.signal});
+        if(res.ok&&(res.headers.get('content-type')||'').includes('json')){
+          const j=await res.json();if(Array.isArray(j.rows)){this.mode='api';this.rows=j.rows;this.emit();
+            setInterval(()=>this.poll(),5000);return}
+        }
+      }
+    }catch(e){}
+    try{
+      if(window.claude&&window.claude.use){
+        const db=await window.claude.use('db');
+        if(db){this.db=db;this.mode='db';
+          db.collection(cfg.coll).orderBy('ts','desc').limit(1000).onSnapshot(s=>{this.rows=s.docs.map(d=>Object.assign({id:d.id},d.data()));this.emit()},e=>{this.mode='local';this.note='Shared database unavailable';this.emit()});
+          return}
+      }
+    }catch(e){}
+    this.mode='local';this.emit();
+  },
+  async poll(){try{const j=await (await fetch(cfg.api)).json();if(Array.isArray(j.rows)){this.rows=j.rows;this.emit()}}catch(e){}},
+  async add(resp){
+    this.mine.push(resp);try{localStorage.setItem(cfg.ls,JSON.stringify(this.mine))}catch(e){}
+    let shared=false;
+    try{
+      if(this.mode==='api'){const r=await fetch(cfg.api,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(resp)});shared=r.ok;if(shared)this.rows.push(resp)}
+      else if(this.mode==='db'){await this.db.collection(cfg.coll).doc(resp.id).set(resp);shared=true}
+    }catch(e){shared=false}
+    this.emit();return shared;
+  },
+  label(){return this.mode==='api'?'Live shared store':this.mode==='db'?'Live shared database':'Local only (this device)'}
+}}
+const Store=makeStore({api:'api/responses',coll:'responses',ls:'pv_mine'});
+const StoreD=makeStore({api:'api/responses?game=dollars',coll:'dollars',ls:'pv_mine_d'});
+
+/* ============ dollars game data ============ */
+/* Benchmarks ("ideal" $k out of 1,000) are APPROXIMATE. Scenario 1 uses rounded shares of WA State Budget
+   expenses by sector (health, education, community services, justice/police, transport; see WA Budget Paper 2,
+   ourstatebudget.wa.gov.au) renormalised to five areas. Scenarios 2-4 are expert-style ESTIMATES by the team,
+   to be replaced with agreed benchmarks before any real use. */
+const SCEN=[
+{t:'Public services fund',f:'Spread the first $1M of a new WA AI fund across everyday public services.',src:'Benchmark: approx. WA State Budget spending shares',areas:[
+ {e:'🏥',n:'Health',s:'Health',ideal:375,none:'Hospitals fly blind. ED waits blow out past 12 hours.',low:'Waits creep up and scans queue for weeks.',good:'ED waits cut and scans read the same day.'},
+ {e:'🎓',n:'Schools',s:'Schools',ideal:265,none:'All the kids are now AI illiterate and cannot find a job.',low:'Only some schools teach AI, and the gap between suburbs widens.',good:'Every Year 9 can use and question AI. Graduates are job-ready.'},
+ {e:'🤝',n:'Community services',s:'Community',ideal:150,none:'Vulnerable West Australians get lost in paperwork. Waits double.',low:'Case workers drown in forms and backlogs.',good:'Case workers spend time with people, not paperwork.'},
+ {e:'⚖️',n:'Police and courts',s:'Justice',ideal:110,none:'Court backlogs explode and cases collapse.',low:'Justice slows and trials drag on for years.',good:'Faster, fairer courts, with a human making every call.'},
+ {e:'🚌',n:'Transport',s:'Transport',ideal:100,none:'Buses run empty or packed. Commutes get longer.',low:'Timetables stay stuck in the past.',good:'Buses arrive when people actually need them.'}]},
+{t:'Regional WA fund',f:'$1M to make AI work for towns hours from Perth.',src:'Benchmark: team estimate',areas:[
+ {e:'🏥',n:'Regional health and telehealth',s:'Regional health',ideal:350,none:'Country patients drive 4 hours for a scan. Some never make it.',low:'Specialists stay days away. Scans wait for a flight.',good:'Same-day scan reads and specialist video calls in country towns.'},
+ {e:'🏫',n:'Remote and regional schools',s:'Remote schools',ideal:250,none:'Remote kids fall years behind. No tutor, no teacher, no AI help.',low:'Only a few remote schools get AI tutoring.',good:'Every remote student gets an AI tutor with a teacher in charge.'},
+ {e:'🌾',n:'Farm and agriculture tech',s:'Farm tech',ideal:150,none:'Farmers guess the season. Yields and exports drop.',low:'Only big farms can afford smart tools.',good:'Small farms use AI to save water and lift yields.'},
+ {e:'⛏️',n:'Mining and resources safety',s:'Mine safety',ideal:150,none:'Sites run on old checklists. Preventable injuries rise.',low:'Safety AI covers only a few sites.',good:'AI spots hazards early. Fewer injuries on site.'},
+ {e:'🔥',n:'Bushfire and emergency alerts',s:'Bushfire',ideal:100,none:'Fire warnings come too late. Whole towns scramble.',low:'Warnings lag and crews arrive late.',good:'Fires spotted early, crews sent fast, towns warned in time.'}]},
+{t:'Jobs and economy fund',f:'$1M to keep West Australians in work as AI changes jobs.',src:'Benchmark: team estimate',areas:[
+ {e:'🛠️',n:'Retraining for jobs hit by AI',s:'Retraining',ideal:300,none:'Thousands of workers hit by AI have no path to a new job.',low:'Retraining reaches too few. Unemployment lingers.',good:'Displaced workers land new jobs within months.'},
+ {e:'🏪',n:'AI tools for small business',s:'Small business',ideal:200,none:'Small business falls behind the big chains and closes.',low:'Only the tech-savvy shops keep up.',good:'Corner shops save hours on paperwork and compete.'},
+ {e:'⛏️',n:'Mining and resources tech',s:'Mining tech',ideal:200,none:'Mines import their tech and local jobs go with it.',low:'WA mining tech lags interstate rivals.',good:'WA mines lead the world, with local tech jobs.'},
+ {e:'🌾',n:'Agriculture and exports',s:'Agriculture',ideal:150,none:'Farm exports lose ground to smarter overseas rivals.',low:'Farm exports grow slower than competitors.',good:'WA farms win export markets with smarter production.'},
+ {e:'🎓',n:'TAFE and AI skills',s:'TAFE skills',ideal:150,none:'No AI-skilled graduates. Employers hire from overseas.',low:'The skills pipeline trickles.',good:'TAFE turns out AI-ready tradies and techs.'}]},
+{t:'Safe and fair AI fund',f:'$1M of guardrails so people can trust AI in WA.',src:'Benchmark: team estimate',areas:[
+ {e:'🔍',n:'Independent AI auditor',s:'AI auditor',ideal:200,none:'Nobody checks the AI. Bias and errors go unnoticed for years.',low:'Audits are rare. Problems surface after the damage.',good:'Every government AI is checked. Mistakes caught early.'},
+ {e:'🎓',n:'AI literacy for everyone',s:'AI literacy',ideal:300,none:'People cannot tell real from fake. Scams and deepfakes thrive.',low:'Only some West Australians learn to question AI.',good:'Everyone can spot a deepfake and challenge a bad AI call.'},
+ {e:'🔒',n:'Privacy and data protection',s:'Privacy',ideal:200,none:'Personal data is leaked and sold. Trust in services collapses.',low:'Gaps in data protection. Breaches keep happening.',good:'Your data stays yours. Breaches are rare and punished.'},
+ {e:'📬',n:'Human appeals for AI decisions',s:'Appeals',ideal:150,none:'Refused by an AI with nobody to appeal to.',low:'Appeals take months.',good:'Any AI decision about you can be appealed to a human, fast.'},
+ {e:'🏛️',n:'AI skills for public servants',s:'Public skills',ideal:150,none:'Public servants cannot tell good AI from bad and buy lemons.',low:'Patchy skills. Some departments buy expensive mistakes.',good:'Public servants buy and run AI wisely.'}]}
+];
+const DPROJ=SCEN[0].areas;
+const UNIT=50, UNITS=20;
+const bandOf=(sp,ideal)=>{const r=sp/ideal;return r<.25?{k:'none',c:'#ff5d73',bg:'rgba(255,93,115,.14)',ic:'🔴',lab:'Crisis'}:r<.7?{k:'low',c:'#ff9f5a',bg:'rgba(255,159,90,.14)',ic:'🟠',lab:'Falling short'}:r<=1.4?{k:'good',c:'#2fffa5',bg:'rgba(47,255,165,.12)',ic:'🟢',lab:'On track'}:{k:'over',c:'#ffd166',bg:'rgba(255,200,60,.13)',ic:'🟡',lab:'Overfunded'}};
+const areaScore=(sp,ideal)=>Math.max(0,Math.round(100*(1-Math.abs(sp-ideal)/ideal)));
+function scoreAlloc(sc,al){const A=SCEN[sc].areas,sp=al.map(u=>u*UNIT);
+  const tv=A.reduce((t,a,j)=>t+Math.abs(sp[j]-a.ideal),0)/2/1000;
+  return {total:Math.max(0,Math.min(100,Math.round(100*(1-tv*1.6)))),per:A.map((a,j)=>areaScore(sp[j],a.ideal)),sp}}
+const rank=t=>t>=90?'Policy Genius':t>=75?'Sharp Minister':t>=55?'Backbencher':'Needs a briefing';
+function makeSampleD(){
+  const r=mulberry(77123),pick=(w)=>{let x=r()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1};
+  const nrm=()=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const ageSkew=[.30,.27,.14,.10,.09,.10],sexSkew=[.58,.40,.02],regSkew=[.88,.06,.015,.015,.015,.015];
+  const sgn=[1,-1,0,-1,1];const rows=[],now=Date.now();let n=0;
+  for(let sc=0;sc<SCEN.length;sc++)for(let i=0;i<300;i++){
+    const a=pick(ageSkew),s2=pick(sexSkew),g=pick(regSkew);
+    const lg=SCEN[sc].areas.map((ar,j)=>Math.log(ar.ideal)*.8+sgn[j]*(a-2.5)/2.5*.35+(g>=1&&j===0?.3:0)+(j===3||j===4?-.15:0)+nrm()*.6);
+    const ex=lg.map(x=>Math.exp(1.2*x)),al=[0,0,0,0,0];
+    for(let u=0;u<UNITS;u++)al[pick(ex)]++;
+    rows.push({id:'d'+(n++),sample:true,ts:now-Math.floor(r()*14*864e5),age:a,sex:s2,reg:g,pc:'',sc,al});
+  }
+  return rows;
+}
+const SAMPLE_D=makeSampleD();
+function analyzeD(allRows,sc){
+  const rows=allRows.filter(r=>r.sc===sc&&Array.isArray(r.al));
+  const n=rows.length,w=rake(rows),sw=w.reduce((a,b)=>a+b,0),neff=sw*sw/w.reduce((a,b)=>a+b*b,0);
+  const A=SCEN[sc].areas;
+  const avg=A.map((_,j)=>rows.reduce((s2,r,i)=>s2+w[i]*r.al[j]*UNIT,0)/sw);
+  const raw=A.map((_,j)=>rows.reduce((s2,r)=>s2+r.al[j]*UNIT,0)/n);
+  const scores=rows.map(r=>scoreAlloc(sc,r.al).total);
+  const meanScore=scores.reduce((a,b,i)=>a+b*w[i],0)/sw, rawScore=scores.reduce((a,b)=>a+b,0)/n;
+  const byAge=AGES.map((_,k)=>{const idx=rows.map((r,i)=>r.age===k?i:-1).filter(i=>i>=0),W=idx.reduce((a,i)=>a+w[i],0);
+    return {n:idx.length,avg:A.map((_,j)=>W?idx.reduce((s2,i)=>s2+w[i]*rows[i].al[j]*UNIT,0)/W:0),score:W?idx.reduce((s2,i)=>s2+w[i]*scores[i],0)/W:0}});
+  return {n,neff,avg,raw,meanScore,rawScore,byAge};
+}
+function pickScenario(){let last=-1;try{last=+localStorage.getItem('pv_lastsc')}catch(e){}
+  let k;do{k=Math.floor(Math.random()*SCEN.length)}while(k===last&&SCEN.length>1);try{localStorage.setItem('pv_lastsc',k)}catch(e){}return k}
+
+/* ============ weighting & stats ============ */
+function rake(rows){
+  const n=rows.length,w=new Array(n).fill(1);
+  const dims=[['age',AGE_T],['sex',SEX_T],['reg',REG_T]];
+  for(let it=0;it<50;it++){
+    for(const [k,T] of dims){
+      const tot=T.reduce((a,b)=>a+b,0),sums=new Array(T.length).fill(0);let W=0;
+      rows.forEach((r,i)=>{if(r[k]<T.length){sums[r[k]]+=w[i];W+=w[i]}});
+      rows.forEach((r,i)=>{if(r[k]<T.length&&sums[r[k]]>0)w[i]*=(T[r[k]]/tot)*W/sums[r[k]]});
+      for(let i=0;i<n;i++)w[i]=Math.min(w[i],6);
+    }
+  }
+  return w;
+}
+function analyze(rows){
+  const n=rows.length,w=rake(rows);
+  const sw=w.reduce((a,b)=>a+b,0),sw2=w.reduce((a,b)=>a+b*b,0),neff=sw*sw/sw2;
+  const cards={};
+  CARDS.forEach((c,ci)=>{let a=0,aw=0;rows.forEach((r,i)=>{if(r.sw[ci]==='1'){a++;aw+=w[i]}});
+    const raw=a/n,wt=aw/sw;cards[c.id]={raw,wt,ci:1.96*Math.sqrt(wt*(1-wt)/neff),rawCi:1.96*Math.sqrt(raw*(1-raw)/n)}});
+  const rev=r=>1+4*(r.sw.split('').filter(x=>x==='1').length/CARDS.length);
+  const group=(idx)=>{let m=0,sS=0,sR=0,W=0;idx.forEach(i=>{m++;W+=w[i];sS+=w[i]*rows[i].stated;sR+=w[i]*rev(rows[i])});
+    const ws=idx.reduce((a,i)=>a+w[i],0),ws2=idx.reduce((a,i)=>a+w[i]*w[i],0);
+    return {n:m,neff:m?ws*ws/ws2:0,stated:W?sS/W:0,revealed:W?sR/W:0}};
+  const byAge=AGES.map((_,k)=>group(rows.map((r,i)=>r.age===k?i:-1).filter(i=>i>=0)));
+  const all=group(rows.map((_,i)=>i));
+  const taskI=CARDS.map((c,i)=>c.t==='task'?i:-1).filter(i=>i>=0),perI=CARDS.map((c,i)=>c.t==='person'?i:-1).filter(i=>i>=0);
+  const avgT=a=>a.reduce((s,i)=>s+cards[CARDS[i].id].wt,0)/a.length;
+  const cov=(k,T,labels)=>labels.map((lab,j)=>{const cnt=rows.filter(r=>r[k]===j).length,share=cnt/n,t=T[j]/T.reduce((a,b)=>a+b,0);
+    return {lab,cnt,share,target:t,ratio:share/t,need:Math.max(0,Math.ceil((t*n-cnt)/(1-t)))}});
+  return {n,w,neff,cards,byAge,all,task:avgT(taskI),person:avgT(perI),
+    cov:{age:cov('age',AGE_T,AGES),reg:cov('reg',REG_T,REGS)},rev};
+}
+
+/* ============ routing ============ */
+const views=['play','dashboard','radar'];
+function route(){let h=(location.hash||'#play').slice(1);if(!views.includes(h))h='play';
+  views.forEach(v=>{$('#v-'+v).classList.toggle('on',v===h)});
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===h));
+  if(h==='dashboard')renderDash();if(h==='radar')renderRadar();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+const heat=v=>{const h=Math.round(Math.max(0,Math.min(1,v))*150);return `background:hsla(${h},85%,50%,.18);color:hsl(${h},90%,66%)`};
+const heatBar=v=>`hsl(${Math.round(Math.max(0,Math.min(1,v))*150)},80%,52%)`;
+
+/* ============ GAME MENU ============ */
+const MOCKS=[
+{id:'swipe',t:'Swipe scenarios',i:'Inspired by MIT Moral Machine',play:true,h:`<div class="mrow" style="text-align:center;padding:12px;transform:rotate(-2deg);box-shadow:0 5px 12px rgba(0,0,0,.1)"><div style="font-size:34px">📝🤖</div><div style="font-weight:800;font-size:14px">An AI marks your child's Year 9 essay</div><div class="sub">A teacher spot-checks 1 in 10</div></div><div style="display:flex;gap:8px;margin-top:6px"><div class="pill bad" style="flex:1;text-align:center;padding:7px">← Not OK</div><div class="pill ok" style="flex:1;text-align:center;padding:7px">OK →</div></div>`},
+{id:'dollars',t:'Vote real dollars',i:'Inspired by participatory budgeting',play:true,h:`<div style="font-weight:800;font-size:13px">Split $1M across AI projects</div>${[['🏥 AI scans, regional clinics','$400k',40,'#2fffa5'],['🎓 AI literacy in schools','$300k',30,'#4ea8ff'],['🔍 Independent AI auditor','$200k',20,'#ff5d73'],['🚌 AI bus timetabling','$100k',10,'#6b7f95']].map(r=>`<div class="mrow"><div class="h"><span>${r[0]}</span><span>${r[1]}</span></div><div class="mbar"><i style="width:${r[2]}%;background:${r[3]}"></i></div></div>`).join('')}`},
+{id:'trade',t:'Trade-off game',i:'Inspired by budget simulators',h:`<div style="font-weight:800;font-size:13px">You have 10 points. Where should WA spend them?</div>
+<div class="mrow"><div class="h"><span>AI speeds up GP bookings</span><span class="dots">●●●●○</span></div><div class="mbar"><i style="width:60%;background:#4ea8ff"></i></div></div>
+<div class="mrow"><div class="h"><span>A human checks every diagnosis</span><span class="dots">●●●●●</span></div><div class="mbar"><i style="width:75%;background:#2fffa5"></i></div></div>
+<div class="mrow"><div class="h"><span>Share my data to improve AI</span><span class="dots">●○○○○</span></div><div class="mbar"><i style="width:15%;background:#ff5d73"></i></div></div>`},
+{id:'spot',t:'Spot-the-AI trust test',i:'Inspired by blind A/B tests',h:`<div style="font-weight:800;font-size:13px">Same answer. Who do you trust more?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center"><div class="mrow"><div style="font-size:28px">🧑‍💼</div><div class="sub">"Declined. Income below threshold."</div></div><div class="mrow"><div style="font-size:28px">🤖</div><div class="sub">"Declined. Income below threshold."</div></div></div><div style="display:flex;gap:5px"><div class="mrow" style="flex:1;text-align:center">1</div><div class="mrow" style="flex:1;text-align:center">2</div><div class="mrow" style="flex:1;text-align:center">3</div><div class="mrow" style="flex:1;text-align:center;background:#0b1b2b;color:#fff">4</div><div class="mrow" style="flex:1;text-align:center">5</div></div>`},
+{id:'learn',t:'Before and after learning',i:'Inspired by deliberative polling',h:`<div style="background:linear-gradient(135deg,#0b1b2b,#4ea8ff);color:#fff;border-radius:10px;height:70px;display:flex;align-items:center;justify-content:center;font-weight:700">▶ 30s: how AI triage works</div>
+<div class="sub">AI reads scans</div><div class="track"><i style="left:25%;background:#6b7f95"></i><i style="left:70%;background:#2fffa5"></i></div><div class="sub">AI picks jobs</div><div class="track"><i style="left:40%;background:#6b7f95"></i><i style="left:22%;background:#ff5d73"></i></div>`},
+{id:'sit',t:'Where do you sit on AI?',i:'Inspired by Vote Compass',h:`<div style="position:relative;height:150px;background:var(--c2);border:1px solid var(--line);border-radius:10px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:50% 50%"><span class="sub" style="position:absolute;top:2px;left:50%;transform:translateX(-50%)">Move fast</span><span class="sub" style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%)">Regulate first</span><i style="position:absolute;left:38%;top:62%;width:16px;height:16px;border-radius:50%;background:#ff5d73"></i><i style="position:absolute;left:58%;top:30%;width:10px;height:10px;border-radius:50%;background:#6b7f95"></i><i style="position:absolute;left:25%;top:72%;width:10px;height:10px;border-radius:50%;background:#6b7f95"></i></div><div class="mrow"><b>You match 68%</b> of WA players aged 25–34</div>`},
+{id:'delib',t:'Deliberation flow',i:'Inspired by citizens’ panels',h:`<div style="font-weight:800;font-size:13px">Should WA schools allow AI tutors?</div><div class="mrow"><span class="pill">For</span> "Helps kids who can't afford tutors." <div class="sub">▲ 41</div></div><div class="mrow"><span class="pill bad">Against</span> "Kids may stop thinking for themselves." <div class="sub">▲ 38</div></div><div class="mrow"><span class="pill ok">Common ground</span> "Fine as a helper, if teachers stay in charge." <div class="sub">▲ 112 both sides</div></div>`},
+{id:'sim',t:'Policy simulator',i:'Inspired by En-ROADS',h:`${[['Human review',70,'#2fffa5'],['Data sharing',30,'#4ea8ff'],['Speed of rollout',50,'#ff5d73']].map(r=>`<div class="sub">${r[0]}</div><div class="track"><i style="left:${r[1]}%;background:${r[2]}"></i></div>`).join('')}<div class="mrow"><div class="h"><span>Public trust</span><span>72</span></div><div class="mbar"><i style="width:72%;background:#2fffa5"></i></div><div class="h" style="margin-top:4px"><span>Wait times</span><span>-30%</span></div><div class="mbar"><i style="width:55%;background:#4ea8ff"></i></div></div>`}
+];
+function renderMenu(){
+  $('#menu').innerHTML=`<div class="menu">${MOCKS.map(m=>`<div class="gt ${m.play?'play':'locked'} ${m.id==='swipe'?'big':''}">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${m.t}</h3>${m.play?'<span class="pill ok">Playable</span>':'<span class="pill">🔒 Soon</span>'}</div><div class="insp">${m.i}</div><div class="mini">${m.h}</div>
+   ${m.play?`<button class="btn b-go" data-g="${m.id}" style="font-size:16px">▶ Play now · ${m.id==='swipe'?'90':'60'} seconds</button>`:''}</div>`).join('')}</div>`;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G.game=b.dataset.g;G.step='demo';renderGame()});
+}
+
+/* ============ GAME ============ */
+let G;const gameEl=$('#game');
+function resetGame(){G={game:'swipe',al:[0,0,0,0,0],pick:null,sc:0,step:'menu',demo:{age:null,sex:null,reg:null,pc:''},stated:null,order:CARDS.map((_,i)=>i).sort(()=>Math.random()-.5),idx:0,ans:{},rts:[],comment:'',result:null,t0:0,busy:false}}
+resetGame();
+$('#backbtn').onclick=()=>{resetGame();renderGame()};
+function renderGame(){
+  const s=G.step;
+  $('#menu').style.display=s==='menu'?'block':'none';$('#gwrap').style.display=s==='menu'?'none':'flex';
+  if(s==='menu'){renderMenu();return}
+  if(s==='demo')gameEl.innerHTML=`<div class="top2"><span>About you</span><span>1 of 3</span></div>
+  <div class="q">A little about you</div>
+  <div class="lbl">Age</div><div class="opts">${AGES.map((a,i)=>`<button class="opt ${G.demo.age===i?'sel':''}" data-k="age" data-i="${i}">${a}</button>`).join('')}</div>
+  <div class="lbl">Sex</div><div class="opts">${SEXES.map((a,i)=>`<button class="opt ${G.demo.sex===i?'sel':''}" data-k="sex" data-i="${i}">${a}</button>`).join('')}</div>
+  <div class="lbl">Where do you live?</div><div class="opts">${REGS.map((a,i)=>`<button class="opt ${G.demo.reg===i?'sel':''}" data-k="reg" data-i="${i}">${a}</button>`).join('')}</div>
+  <div class="lbl">Postcode (optional)</div><input type="text" id="pc" inputmode="numeric" maxlength="4" placeholder="e.g. 6102" value="${esc(G.demo.pc)}">
+  <div style="flex:1"></div><button class="btn b-go" id="next" ${G.demo.age==null||G.demo.sex==null||G.demo.reg==null?'disabled':''}>Continue</button>`;
+  if(s==='stated')gameEl.innerHTML=`<div class="top2"><span>Your view</span><span>2 of 3</span></div>
+  <div class="q" style="margin-top:40px;font-size:25px">How much do you trust AI?</div>
+  <div class="scale5" style="margin-top:10px">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
+  <div style="display:flex;justify-content:space-between" class="sub"><span>Not at all</span><span>Completely</span></div>`;
+  if(s==='dpick')gameEl.innerHTML=`<div class="top2"><span>Your view</span><span>2 of 3</span></div><div class="q" style="margin-top:10px">Which one matters most to you?</div><div class="sub">Pick one. Next you'll spend $1M.</div>${DPROJ.map((p,i)=>`<button class="opt" style="text-align:left;font-size:15px;padding:14px" data-p="${i}">${p.e} ${p.n}</button>`).join('')}`;
+  if(s==='alloc')drawAlloc();
+  if(s==='dreveal')drawRevealD();
+  if(s==='cards')drawCards();
+  if(s==='comment')gameEl.innerHTML=`<div class="top2"><span>Last one</span><span>Optional</span></div>
+  <div class="q" style="margin-top:20px">One sentence: what worries or excites you most about AI in WA?</div>
+  <textarea id="cm" rows="4" maxlength="280" placeholder="Optional. No names or personal details please."></textarea>
+  <div style="flex:1"></div><button class="btn b-go" id="sub">Send &amp; see my result</button><button class="btn b-gr" id="skip">Skip &amp; see my result</button>`;
+  if(s==='reveal')drawReveal();
+  bindGame();
+}
+function bindGame(){
+  const q=x=>gameEl.querySelector(x);
+  if(G.step==='demo'){
+    gameEl.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{G.demo[b.dataset.k]=+b.dataset.i;G.demo.pc=q('#pc').value;renderGame()});
+    q('#next').onclick=()=>{G.demo.pc=q('#pc').value.replace(/\D/g,'').slice(0,4);if(G.game==='dollars'){G.sc=pickScenario();G.al=[0,0,0,0,0];G.step='alloc'}else G.step='stated';renderGame()};
+  }
+  if(G.step==='dpick')gameEl.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{G.pick=+b.dataset.p;G.step='alloc';renderGame()});
+  if(G.step==='stated')gameEl.querySelectorAll('.scale5 button').forEach(b=>b.onclick=()=>{G.stated=+b.dataset.n;G.step='cards';G.idx=0;renderGame()});
+  if(G.step==='comment'){q('#sub').onclick=()=>finish(q('#cm').value);q('#skip').onclick=()=>finish('')}
+}
+function drawCards(){
+  const ci=G.order[G.idx],c=CARDS[ci];
+  gameEl.innerHTML=`<div class="top2"><span>${G.idx+1} of ${CARDS.length}</span><span>${c.dom}</span></div>
+  <div class="prog">${CARDS.map((_,i)=>`<i class="${i<G.idx?'on':''}"></i>`).join('')}</div>
+  <div class="stage"><div class="card" id="card"><span class="pill dom">${c.dom}</span><div class="stamp ok" id="sok">OK</div><div class="stamp no" id="sno">NOT OK</div>
+  <div class="emoji">${c.e}</div><div class="h">${esc(c.h)}</div><div class="sub">${esc(c.d)}</div></div></div>
+  <div class="swipe"><button class="btn b-no" id="bno">← Not OK</button><button class="btn b-go" id="bok">OK →</button></div>`;
+  const card=gameEl.querySelector('#card');let sx=null,dx=0;G.t0=performance.now();G.busy=false;
+  card.onpointerdown=e=>{sx=e.clientX;card.setPointerCapture(e.pointerId);card.style.transition='none'};
+  card.onpointermove=e=>{if(sx==null)return;dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    $('#sok').style.opacity=Math.max(0,Math.min(1,dx/90));$('#sno').style.opacity=Math.max(0,Math.min(1,-dx/90))};
+  card.onpointerup=()=>{if(sx==null)return;const d=dx;sx=null;dx=0;if(Math.abs(d)>90)answer(d>0);else{card.style.transition='transform .2s';card.style.transform='';$('#sok').style.opacity=0;$('#sno').style.opacity=0}};
+  gameEl.querySelector('#bok').onclick=()=>answer(true);gameEl.querySelector('#bno').onclick=()=>answer(false);
+}
+function answer(ok){
+  if(G.busy||G.step!=='cards')return;G.busy=true;
+  const ci=G.order[G.idx];G.ans[ci]=ok?1:0;G.rts.push(Math.round(performance.now()-G.t0));
+  const card=gameEl.querySelector('#card');card.style.transition='transform .22s,opacity .22s';card.style.transform=`translateX(${ok?420:-420}px) rotate(${ok?25:-25}deg)`;card.style.opacity=0;
+  setTimeout(()=>{G.idx++;if(G.idx>=CARDS.length)G.step='comment';renderGame()},230);
+}
+document.addEventListener('keydown',e=>{if(!$('#v-play').classList.contains('on')||G.step!=='cards')return;if(e.key==='ArrowRight')answer(true);if(e.key==='ArrowLeft')answer(false)});
+
+async function finish(comment){
+  const sw=CARDS.map((_,i)=>G.ans[i]?'1':'0').join('');
+  const resp={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),age:G.demo.age,sex:G.demo.sex,reg:G.demo.reg,pc:(G.demo.pc||'').slice(0,3),
+    stated:G.stated,sw,rt:Math.round(G.rts.reduce((a,b)=>a+b,0)/G.rts.length),comment:(comment||'').trim().slice(0,280)};
+  G.step='reveal';G.result={resp,shared:null};renderGame();
+  G.result.shared=await Store.add(resp);if(G.step==='reveal')renderGame();
+}
+function drawReveal(){
+  const R=G.result.resp,A=analyze(Store.all().concat(SAMPLE));
+  const nApproved=R.sw.split('').filter(x=>x==='1').length,revealed=1+4*nApproved/CARDS.length;
+  const tI=CARDS.map((c,i)=>c.t==='task'?i:-1).filter(i=>i>=0),pI=CARDS.map((c,i)=>c.t==='person'?i:-1).filter(i=>i>=0);
+  const tA=tI.filter(i=>R.sw[i]==='1').length,pA=pI.filter(i=>R.sw[i]==='1').length;
+  const gap=revealed-R.stated;
+  let head;
+  if(gap>=.9)head=`You're more open to AI than you think.`;
+  else if(gap<=-.9)head=`You're stricter on AI than you think.`;
+  else head=`What you say and what you do line up.`;
+  const ageRows=Store.all().concat(SAMPLE).filter(r=>r.age===R.age);
+  const mean=(f)=>ageRows.reduce((s,r)=>s+f(r),0)/ageRows.length;
+  const gS=mean(r=>r.stated),gR=mean(r=>A.rev(r));
+  const sc=v=>`<span class="chip" style="${heat((v-1)/4)}">${v.toFixed(1)}</span>`;
+  const gp=(g)=>`<span class="gap ${g>=0?'pos':'neg'}">${g>=0?'+':''}${g.toFixed(1)}</span>`;
+  gameEl.innerHTML=`<div class="top2"><span>Your result</span><span>${G.result.shared===null?'Sending…':G.result.shared?'✔ Added to the dashboard':'Saved on this device'}</span></div>
+  <div class="big">${head}</div>
+  <div class="vs"><div class="s" style="background:rgba(47,255,165,.14)"><b style="color:#2fffa5">${tA}/${tI.length}</b><span>AI tasks OK</span></div><div class="sub">vs</div><div class="s" style="background:rgba(255,93,115,.15)"><b style="color:#ff5d73">${pA}/${pI.length}</b><span>decisions about people OK</span></div></div>
+  <table><tr><th>Trust (1–5)</th><th class="c">You</th><th class="c">Your age (${AGES[R.age]})</th><th class="c">All WA</th></tr>
+  <tr><td>Says</td><td class="c">${sc(R.stated)}</td><td class="c">${sc(gS)}</td><td class="c">${sc(A.all.stated)}</td></tr>
+  <tr><td>Does</td><td class="c">${sc(revealed)}</td><td class="c">${sc(gR)}</td><td class="c">${sc(A.all.revealed)}</td></tr>
+  <tr><td>Gap</td><td class="c">${gp(gap)}</td><td class="c">${gp(gR-gS)}</td><td class="c">${gp(A.all.revealed-A.all.stated)}</td></tr></table>
+  <table><tr><th>Scenario</th><th class="c">You</th><th class="c">WA said OK</th></tr>
+  ${CARDS.map((c,i)=>{const mine=R.sw[i]==='1',wa=A.cards[c.id].wt;return `<tr><td>${c.e.split('').slice(0,2).join('')} ${esc(c.dom)}</td><td class="c"><span class="chip" style="${mine?'background:rgba(47,255,165,.14);color:#2fffa5':'background:rgba(255,93,115,.15);color:#ff5d73'}">${mine?'OK':'Not OK'}</span></td><td class="c"><span class="chip" style="${heat(wa)}">${pct(wa)}</span></td></tr>`}).join('')}</table>
+  <button class="btn b-go" id="todash">See the policymaker dashboard</button><button class="btn b-gr" id="again">Play again</button>`;
+  gameEl.querySelector('#todash').onclick=()=>{location.hash='#dashboard'};
+  gameEl.querySelector('#again').onclick=()=>{resetGame();G.game='swipe';G.step='demo';renderGame()};
+}
+
+
+function drawAlloc(){
+  const S=SCEN[G.sc],left=()=>UNITS-G.al.reduce((a,b)=>a+b,0);
+  gameEl.innerHTML=`<div class="top2"><span>${esc(S.t)}</span><span>Scenario ${G.sc+1} of ${SCEN.length}</span></div>
+  <div class="q">${esc(S.f)}</div>
+  <div class="vs" style="grid-template-columns:1fr"><div class="s" id="lefttile"><b id="leftv"></b><span id="leftl"></span></div></div>
+  ${S.areas.map((a,i)=>`<div class="drow"><div class="t"><span>${a.e} ${esc(a.n)}</span><b class="dv" id="dv${i}">$0k</b></div><input type="range" class="rng" min="0" max="${UNITS}" step="1" value="${G.al[i]}" data-i="${i}"></div>`).join('')}
+  <div style="flex:1"></div><button class="btn b-go" id="lock">Lock in my budget</button>`;
+  const upd=()=>{const l=left();G.al.forEach((u,i)=>{const e=gameEl.querySelector('#dv'+i);if(e)e.textContent='$'+u*UNIT+'k'});
+    const t=gameEl.querySelector('#lefttile');t.style.background=l?'rgba(255,200,60,.16)':'rgba(47,255,165,.14)';
+    gameEl.querySelector('#leftv').style.color=l?'#ffd166':'#2fffa5';gameEl.querySelector('#leftv').textContent='$'+l*UNIT+'k';
+    gameEl.querySelector('#leftl').textContent=l?'left to spend':'all spent';gameEl.querySelector('#lock').disabled=l!==0};
+  gameEl.querySelectorAll('.rng').forEach(r=>r.oninput=()=>{const i=+r.dataset.i;const others=G.al.reduce((a,b,j)=>a+(j===i?0:b),0);const v=Math.min(+r.value,UNITS-others);r.value=v;G.al[i]=v;upd()});
+  gameEl.querySelector('#lock').onclick=finishD;upd();
+}
+async function finishD(){
+  const resp={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),age:G.demo.age,sex:G.demo.sex,reg:G.demo.reg,pc:(G.demo.pc||'').slice(0,3),sc:G.sc,al:G.al.slice()};
+  G.step='dreveal';G.result={resp,shared:null};renderGame();
+  G.result.shared=await StoreD.add(resp);if(G.step==='dreveal')renderGame();
+}
+function drawRevealD(){
+  const R=G.result.resp,S=SCEN[R.sc],sc=scoreAlloc(R.sc,R.al),pool=StoreD.all().concat(SAMPLE_D),A=analyzeD(pool,R.sc);
+  const bands=S.areas.map((a,j)=>bandOf(sc.sp[j],a.ideal));
+  const good=bands.filter(b=>b.k==='good').length,bad=bands.filter(b=>b.k==='none'||b.k==='low').length;
+  const tc=sc.total>=75?'#2fffa5':sc.total>=55?'#ffd166':'#ff5d73';
+  const txt=(a,b)=>b.k==='none'?a.none:b.k==='low'?a.low:b.k==='good'?a.good:'Overfunded. Great kit here, but other areas pay the price.';
+  gameEl.innerHTML=`<div class="top2"><span>${esc(S.t)}</span><span>${G.result.shared===null?'Sending…':G.result.shared?'✔ Added to the dashboard':'Saved on this device'}</span></div>
+  <div style="text-align:center"><div class="sub">POLICY SCORE FOR WA</div><div style="font:800 76px/1 'JetBrains Mono',monospace;color:${tc};text-shadow:0 0 30px ${tc}77">${sc.total}</div><div class="big" style="color:${tc}">${rank(sc.total)}</div><div class="sub">Average player: ${Math.round(A.rawScore)}</div></div>
+  <div class="vs"><div class="s" style="background:rgba(47,255,165,.14)"><b style="color:#2fffa5">${good}</b><span>areas on track</span></div><div class="sub">vs</div><div class="s" style="background:rgba(255,93,115,.15)"><b style="color:#ff5d73">${bad}</b><span>areas in trouble</span></div></div>
+  ${S.areas.map((a,j)=>{const b=bands[j],sp=sc.sp[j],mx=Math.max(sp,a.ideal,1);return `<div class="drow" style="border-color:${b.c}88;background:${b.bg}">
+   <div class="t"><span>${a.e} ${esc(a.n)}</span><span class="chip" style="background:${b.bg};color:${b.c};border:1px solid ${b.c}88">${sc.per[j]}/100</span></div>
+   <div style="font-size:15px;font-weight:700;color:${b.c}">${b.ic} ${esc(txt(a,b))}</div>
+   <div style="display:grid;grid-template-columns:70px 1fr 54px;gap:6px;align-items:center;font-size:12px"><span class="sub">You</span><div class="hb2"><div class="fill" style="width:${sp/mx*100}%;background:${b.c}"></div></div><b style="font-family:'JetBrains Mono',monospace">$${sp}k</b>
+   <span class="sub">Should be</span><div class="hb2"><div class="fill" style="width:${a.ideal/mx*100}%;background:#6b7f95"></div></div><b style="font-family:'JetBrains Mono',monospace;color:#9fb2c4">$${a.ideal}k</b></div></div>`}).join('')}
+  <div class="sub" style="text-align:center">${esc(S.src)}</div>
+  <button class="btn b-go" id="again">Play another scenario</button><button class="btn b-gr" id="todash">See the policymaker dashboard</button>`;
+  gameEl.querySelector('#todash').onclick=()=>{dashGame='dollars';dashSc=R.sc;location.hash='#dashboard';renderDash()};
+  gameEl.querySelector('#again').onclick=()=>{const d=G.demo;resetGame();G.game='dollars';G.demo=d;G.sc=pickScenario();G.step='alloc';renderGame()};
+}
+
+/* ============ DASHBOARD ============ */
+let dashGame="swipe",dashSc=0;
+let lastLiveIds=new Set(),firstDash=true;
+function dashSwipeHtml(){
+  const all=Store.all().concat(SAMPLE);const A=analyze(all);
+  const live=Store.all().filter(r=>!r.sample);
+  const cardsSorted=CARDS.slice().sort((a,b)=>A.cards[b.id].wt-A.cards[a.id].wt);
+  const row=c=>{const s=A.cards[c.id],col=c.t==='task'?'#2fffa5':'#ff5d73';
+    return `<tr><td><span class="dot" style="background:${col}"></span>${c.e.split('').slice(0,2).join('')} ${esc(c.h.length>60?c.h.slice(0,58)+'…':c.h)}</td>
+    <td style="width:30%"><div class="hb2"><div class="fill" style="width:${s.wt*100}%;background:${heatBar(s.wt)}"></div><div class="raw" style="left:${s.raw*100}%"></div></div></td>
+    <td class="c"><span class="chip" style="${heat(s.wt)}">${pct(s.wt)}</span></td><td class="c sub">${pct(s.raw)}</td><td class="c sub">±${Math.round(s.ci*100)}</td></tr>`};
+  const ageRow=(g,k)=>{const gp=g.revealed-g.stated;return `<tr><td><b>${AGES[k]}</b></td><td class="c sub">${g.n}</td><td class="c"><span class="chip" style="${heat((g.stated-1)/4)}">${g.stated.toFixed(1)}</span></td><td class="c"><span class="chip" style="${heat((g.revealed-1)/4)}">${g.revealed.toFixed(1)}</span></td><td class="c gap ${gp>=0?'pos':'neg'}">${gp>=0?'+':''}${gp.toFixed(1)}</td></tr>`};
+  const covRows=(list)=>list.map(c=>{const st=c.ratio<.5?['bad','Thin']:c.ratio>1.5?['warn','Over']:['ok','OK'];
+    return `<tr><td>${esc(c.lab)}</td><td class="c">${pct(c.share)}</td><td class="c sub">${pct(c.target)}</td><td class="c"><span class="pill ${st[0]}">${st[1]}</span></td></tr>`}).join('');
+  const tc={};let nTexts=0;all.forEach(r=>{if(r.comment){nTexts++;codeComment(r.comment).forEach(t=>tc[t]=(tc[t]||0)+1)}});
+  const themes=Object.entries(tc).sort((a,b)=>b[1]-a[1]);const tmax=themes.length?themes[0][1]:1;
+  const liveC=live.filter(r=>r.comment).sort((a,b)=>b.ts-a.ts).slice(0,2);
+  const quotes=liveC.concat(all.filter(r=>r.comment&&r.sample).slice(0,3-liveC.length));
+  const feed=live.sort((a,b)=>b.ts-a.ts).slice(0,8);
+  const gapAll=A.all.revealed-A.all.stated;
+  const html=`<div class="src"><span class="pill ${Store.mode==='local'?'warn':'ok'}">${Store.label()}</span><span class="pill">Sample data</span><span class="sub">${SAMPLE.length.toLocaleString()} sample + <b>${live.length} live</b></span></div>
+  <div class="kpis">
+   <div class="kpi dark"><b>${all.length.toLocaleString()}</b><span>responses · ${live.length} live</span></div>
+   <div class="kpi"><b>${Math.round(A.neff).toLocaleString()}</b><span>effective n after weighting</span></div>
+   <div class="kpi"><b><i style="font-style:normal;color:#2fffa5">${pct(A.task)}</i> <i style="font-style:normal;font-size:16px;color:var(--mut)">vs</i> <i style="font-style:normal;color:#ff5d73">${pct(A.person)}</i></b><span>OK with AI tasks vs decisions about people</span></div>
+   <div class="kpi"><b class="${gapAll>=0?'pos':'neg'}">${gapAll>=0?'+':''}${gapAll.toFixed(1)}</b><span>say-do gap (does minus says)</span></div></div>
+  <div class="panel"><h2>Where the public draws the line <span class="pill">weighted to WA</span></h2>
+   <table><tr><th>Scenario</th><th></th><th class="c">Weighted</th><th class="c">Raw</th><th class="c">95%</th></tr>${cardsSorted.map(row).join('')}</table>
+   <div class="sub" style="margin-top:8px"><span class="dot" style="background:#2fffa5"></span>AI task <span class="dot" style="background:#ff5d73;margin-left:10px"></span>Decision about people <span style="margin-left:10px">| = raw</span></div></div>
+  <div class="grid">
+   <div class="panel"><h2>Says vs does</h2>
+    <table><tr><th>Age</th><th class="c">n</th><th class="c">Says</th><th class="c">Does</th><th class="c">Gap</th></tr>${A.byAge.map(ageRow).join('')}</table></div>
+   <div class="panel"><h2>Who is missing? <span class="pill bad">Thin = under half of WA share</span></h2>
+    <table><tr><th>Group</th><th class="c">Sample</th><th class="c">WA</th><th class="c"></th></tr>${covRows(A.cov.age)}${covRows(A.cov.reg)}</table></div>
+  </div>
+  <div class="grid">
+   <div class="panel"><h2>What people said <span class="pill">AI-coded · 91% agree with humans</span></h2>
+    ${themes.map(([t,n])=>`<div class="cov"><span>${esc(t)}</span><div class="hb2"><div class="fill" style="width:${n/tmax*100}%;background:#4ea8ff"></div></div><span>${n}</span></div>`).join('')}
+    <div style="margin-top:10px">${quotes.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--line);font-size:13px">“${esc(r.comment)}”<br>${codeComment(r.comment).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${r.sample?'':' <span class="pill ok">live</span>'}</div>`).join('')}</div></div>
+   <div class="panel"><h2>Live plays <button class="btn b-ink sm" style="margin-left:auto" onclick="location.hash='#play'">▶ Play</button></h2>
+    ${feed.length?`<table><tr><th>Who</th><th class="c">OK</th><th class="c">Says</th><th class="c">Does</th></tr>${feed.map(r=>{const ok=r.sw.split('').filter(x=>x==='1').length,rev=1+4*ok/CARDS.length;
+      return `<tr class="${firstDash||lastLiveIds.has(r.id)?'':'flash'}"><td>${esc(AGES[r.age])} · ${esc(REGS[r.reg])}${r.localOnly?' <span class="pill warn">this device</span>':''}</td><td class="c">${ok}/${CARDS.length}</td><td class="c"><span class="chip" style="${heat((r.stated-1)/4)}">${r.stated}</span></td><td class="c"><span class="chip" style="${heat((rev-1)/4)}">${rev.toFixed(1)}</span></td></tr>`}).join('')}</table>`:'<div class="sub" style="padding:14px 0">No live plays yet.</div>'}</div>
+  </div>`;
+  lastLiveIds=new Set(live.map(r=>r.id));firstDash=false;return html}
+
+function dashDollarsHtml(){
+  const k=dashSc,S=SCEN[k],allD=StoreD.all(),all=allD.concat(SAMPLE_D),A=analyzeD(all,k),liveAll=allD.filter(r=>!r.sample&&Array.isArray(r.al)&&r.sc!=null);
+  const nLive=liveAll.filter(r=>r.sc===k).length,nSample=SAMPLE_D.filter(r=>r.sc===k).length;
+  const gaps=S.areas.map((a,j)=>A.avg[j]-a.ideal);
+  const worst=gaps.map((g,j)=>[Math.abs(g),j]).sort((a,b)=>b[0]-a[0])[0][1];
+  const pk=g=>`<span class="chip" style="${g>=0?'background:rgba(255,200,60,.14);color:#ffd166':'background:rgba(255,93,115,.15);color:#ff5d73'}">${g>=0?'+':''}${Math.round(g)}k</span>`;
+  const feed=liveAll.slice().sort((a,b)=>b.ts-a.ts).slice(0,8);
+  const tc=v=>v>=75?'#2fffa5':v>=55?'#ffd166':'#ff5d73';
+  return `<div class="seg" style="display:flex;flex-wrap:wrap">${SCEN.map((c,i)=>`<button data-sc="${i}" class="${i===k?'on':''}">${esc(c.t)}</button>`).join('')}</div>
+  <div class="src"><span class="pill ${StoreD.mode==='local'?'warn':'ok'}">${StoreD.label()}</span><span class="pill">Sample data</span><span class="sub">${nSample} sample + <b>${nLive} live</b></span></div>
+  <div class="kpis">
+   <div class="kpi dark"><b>${A.n.toLocaleString()}</b><span>budgets · ${nLive} live</span></div>
+   <div class="kpi"><b>${Math.round(A.neff).toLocaleString()}</b><span>effective n after weighting</span></div>
+   <div class="kpi"><b style="color:${tc(A.meanScore)}">${Math.round(A.meanScore)}</b><span>avg policy score (weighted)</span></div>
+   <div class="kpi"><b style="font-size:22px">${S.areas[worst].e} ${gaps[worst]>=0?'+':''}${Math.round(gaps[worst])}k</b><span>biggest miss: ${esc(S.areas[worst].n)}</span></div></div>
+  <div class="panel"><h2>What WA would fund <span class="pill">weighted to WA</span></h2>
+   <table><tr><th>Area</th><th></th><th class="c">Public $</th><th class="c">Should be</th><th class="c">Gap</th></tr>
+   ${S.areas.map((a,j)=>`<tr><td>${a.e} ${esc(a.n)}</td><td style="width:22%"><div class="hb2"><div class="fill" style="width:${A.avg[j]/10}%;background:${heatBar(1-Math.min(1,Math.abs(gaps[j])/a.ideal))}"></div><div class="raw" style="left:${a.ideal/10}%"></div></div></td><td class="c"><span class="chip" style="background:rgba(78,168,255,.16);color:#4ea8ff">$${Math.round(A.avg[j])}k</span></td><td class="c sub">$${a.ideal}k</td><td class="c">${pk(gaps[j])}</td></tr>`).join('')}</table>
+   <div class="sub" style="margin-top:8px">| = benchmark. ${esc(S.src)}. Gap above 0 = public gives more than the benchmark.</div></div>
+  <div class="grid">
+   <div class="panel"><h2>By age</h2>
+    <table><tr><th>Age</th><th class="c">n</th>${S.areas.map(a=>`<th class="c">${a.e}</th>`).join('')}<th class="c">Score</th></tr>
+    ${A.byAge.map((g,i)=>`<tr><td><b>${AGES[i]}</b></td><td class="c sub">${g.n}</td>${g.avg.map(v=>`<td class="c"><span class="chip" style="${heat(v/350)};min-width:38px">${Math.round(v)}</span></td>`).join('')}<td class="c"><span class="chip" style="background:${tc(g.score)}22;color:${tc(g.score)}">${Math.round(g.score)}</span></td></tr>`).join('')}</table>
+    <div class="sub" style="margin-top:6px">$k per person, out of $1,000k</div></div>
+   <div class="panel"><h2>Live budgets <button class="btn b-ink sm" style="margin-left:auto" onclick="location.hash='#play'">▶ Play</button></h2>
+    ${feed.length?`<table><tr><th>Who</th><th>Scenario</th><th class="c">Score</th></tr>${feed.map(r=>{const t=scoreAlloc(r.sc,r.al).total;return `<tr><td>${esc(AGES[r.age])} · ${esc(REGS[r.reg])}${r.localOnly?' <span class="pill warn">this device</span>':''}</td><td class="sub">${esc(SCEN[r.sc].t)}</td><td class="c"><span class="chip" style="background:${tc(t)}22;color:${tc(t)}">${t}</span></td></tr>`}).join('')}</table>`:'<div class="sub" style="padding:14px 0">No live budgets yet.</div>'}</div>
+  </div>`;
+}
+function renderDash(){
+  const el=$('#v-dashboard');
+  el.innerHTML=`<div class="seg"><button data-dg="swipe" class="${dashGame==='swipe'?'on':''}">Swipe scenarios</button><button data-dg="dollars" class="${dashGame==='dollars'?'on':''}">Vote real dollars</button></div>`+(dashGame==='swipe'?dashSwipeHtml():dashDollarsHtml());
+  el.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{dashGame=b.dataset.dg;renderDash()});
+  el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{dashSc=+b.dataset.sc;renderDash()});
+}
+
+let dashT=null;StoreD.on(()=>{clearTimeout(dashT);dashT=setTimeout(()=>{if($('#v-dashboard').classList.contains('on'))renderDash()},250)});Store.on(()=>{clearTimeout(dashT);dashT=setTimeout(()=>{if($('#v-dashboard').classList.contains('on'))renderDash();if($('#v-radar').classList.contains('on')&&!R.running)renderRadar()},250)});
+
+/* ============ RADAR ============ */
+const R={approved:false,running:false,log:[],sel:{a1:true,a2:true,a3:true,a4:true},tab:'scen',done:{}};
+const RAW=[.60,.61,.62,.60,.63,.62,.64,.66,.72,.81],FIL=[.60,.61,.62,.60,.62,.61,.63,.64,.68,.75],VOL=[1,1,1.1,.9,1,1.1,1.2,1.4,2.1,3.4];
+const PLANS={
+'age:65+':['Seniors’ centres, retirement-village events and library tech-help sessions','A 10-minute facilitated version, with a large-print and phone-assisted option','Seniors’ organisations and local libraries'],
+'age:55–64':['Community radio, church and club newsletters, and union newsletters','Short “what would you do?” segments plus a QR code','Unions, clubs and local radio'],
+'reg:Pilbara & Kimberley':['Crib-room QR codes at FIFO camps, shire offices and community resource centres; offline kiosks','Audio version; co-designed with Aboriginal community-controlled organisations, with local leadership and consent','Shire councils, resource centres, community-controlled organisations'],
+'reg:Goldfields-Esperance':['Toolbox talks on mine sites, TAFE campuses and local radio','Scenario cards on mining and remote health first','Site safety teams, TAFE, local radio'],
+'reg:Mid West & Gascoyne':['Community health clinics, shire libraries and regional campuses','Short cards on remote health and AI scan reading','Clinics, libraries, regional campuses'],
+'reg:Wheatbelt & Great Southern':['Agricultural field days, farm-supply stores, CWA-style community groups','Scenarios on farm tech, telehealth and driverless machinery','Field days, community groups'],
+'reg:South West & Peel':['Local markets, community colleges and sports clubs','Standard cards with local examples','Markets, colleges, clubs'],
+'age:45–54':['Workplace and parent networks','Standard cards','Employers and school P&Cs'],
+'age:35–44':['Parent networks','Standard cards','School P&Cs'],
+'age:25–34':['Social channels','Standard cards','Social'],'age:18–24':['Campuses and TAFE','Standard cards','Campuses'],
+'reg:Perth metro':['Local councils','Standard cards','Councils']};
+function lineSvg(){
+  const W=640,H=210,px=34,py=18,iw=W-px-10,ih=H-py-30,lo=.5,hi=.9,x=i=>px+i*iw/9,y=v=>py+ih-(v-lo)/(hi-lo)*ih;
+  const path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const labels=['Oct 3','','','','Oct 31','','','','','Dec 5'];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Negative share of AI and jobs mentions over 10 weeks">
+  ${[.5,.6,.7,.8,.9].map(v=>`<line x1="${px}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#1f3a52"/><text x="4" y="${y(v)+4}" font-size="11" fill="#7f94a8">${Math.round(v*100)}%</text>`).join('')}
+  <line x1="${px}" x2="${W-10}" y1="${y(.7)}" y2="${y(.7)}" stroke="#ffd166" stroke-dasharray="5 4"/><text x="${px+4}" y="${y(.7)-5}" font-size="11" fill="#ffd166">alert threshold</text>
+  ${VOL.map((v,i)=>`<rect x="${x(i)-9}" y="${H-30-v*7}" width="18" height="${v*7}" fill="#16405f"/>`).join('')}
+  <path d="${path(RAW)}" fill="none" stroke="#6b7f95" stroke-width="2.5" stroke-dasharray="2 4"/><path d="${path(FIL)}" fill="none" stroke="#ff5d73" stroke-width="3"/>
+  <circle cx="${x(9)}" cy="${y(FIL[9])}" r="5" fill="#ff5d73"/>
+  ${labels.map((l,i)=>l?`<text x="${x(i)}" y="${H-4}" font-size="11" fill="#7f94a8" text-anchor="middle">${l}</text>`:'').join('')}</svg>
+  <div class="legend"><span><i class="sw" style="background:#ff5d73"></i>Negative share, after removing suspected coordinated posts</span><span><i class="sw" style="background:#6b7f95"></i>Before removal</span><span><i class="sw" style="background:#16405f"></i>Volume (× normal)</span></div>`;
+}
+function renderRadar(){
+  const el=$('#v-radar');const A=analyze(Store.all().concat(SAMPLE));
+  const thin=[...A.cov.age.map(c=>({k:'age:'+c.lab,lab:'Age '+c.lab,c})),...A.cov.reg.map(c=>({k:'reg:'+c.lab,lab:c.lab,c}))].sort((a,b)=>a.c.ratio-b.c.ratio).slice(0,4);
+  const top=CARDS.slice().sort((a,b)=>A.cards[b.id].wt-A.cards[a.id].wt),hi=top[0],lo=top[top.length-1];
+  const gap=A.all.revealed-A.all.stated,hire=A.cards.hire;
+  const brief=`WEEKLY BRIEF · public voice on AI in WA · DRAFT for analyst review
+Prepared Sat 5 Dec 2026 · based on ${A.n.toLocaleString()} responses (effective n ${Math.round(A.neff)}), weighted to WA adults.
+
+1. Headline. Acceptance of AI depends on what it is doing, not whether it is “AI”: ${pct(A.task)} are OK with AI tasks, but only ${pct(A.person)} with AI decisions about people.
+2. Most accepted: “${hi.h}” (${pct(A.cards[hi.id].wt)}). Least accepted: “${lo.h}” (${pct(A.cards[lo.id].wt)}).
+3. Say vs do. People state trust of ${A.all.stated.toFixed(1)}/5 but their choices show ${A.all.revealed.toFixed(1)}/5 (gap ${gap>=0?'+':''}${gap.toFixed(1)}). Treat stated trust alone with caution.
+4. Radar signal. Negative sentiment on AI and jobs rose from 61% to 75% in a week, after removing suspected coordinated posts. Hiring acceptance in the game is ${pct(hire.wt)} (±${Math.round(hire.ci*100)}). A pulse on AI and jobs is recommended.
+5. Coverage warning. Thinnest groups: ${thin.map(t=>t.lab+' ('+pct(t.c.share)+' of responses vs '+pct(t.c.target)+' of WA)').join('; ')}. Results for these groups rest on very few people.
+Caveats: self-selected players; single news story drives most of the radar signal; sample data in this demo. Every number links to the dashboard.`;
+  const outputs={
+   scen:`<div class="out"><h4>4 AI-drafted scenarios <span class="pill warn">Human review</span></h4>     ${[['Hiring','A WA retailer uses AI to screen 5,000 applications. A human only reads the top 50.'],['Rostering','An AI sets your shifts using your past availability and phone location.'],['Monitoring','Your employer uses an AI to write your performance review from your emails and logins.'],['Safety','A mine replaces night-shift supervisors with an AI monitor. Injuries fall 20%.']].map(([d,t])=>`<label class="chk"><input type="checkbox" checked><span><b>${d}:</b> ${t}<div class="sub">Year 8 reading level · wording check passed · 3 translations queued</div></span></label>`).join('')}</div>`,
+   out:`<div class="out"><h4>Outreach plan for under-represented groups</h4>     <table style="margin-top:6px"><tr><th>Group</th><th>Share vs target</th><th>Where to reach them</th><th>Format</th><th>Extra responses needed</th></tr>
+     ${thin.map(t=>{const p=PLANS[t.k]||['Community partners','Standard cards','Local'];return `<tr><td><b>${esc(t.lab)}</b></td><td>${pct(t.c.share)} vs ${pct(t.c.target)}</td><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td>≈${t.c.need}</td></tr>`}).join('')}</table>
+     </div>`,
+   brief:`<div class="out"><h4>Weekly brief for AITAI analysts</h4><div class="brief" style="margin-top:8px">${esc(brief)}</div></div>`,
+   pulse:`<div class="out"><h4>“AI &amp; jobs” pulse scheduled</h4><div style="margin-top:6px">• Audience: standing panel of 1,800 (sample), quota-selected to fill thin groups first<br>• Format: this swipe game with the 4 approved scenarios, about 3 minutes<br>• Send: Mon 7 Dec, 9:00am AWST, one reminder at most<br>• Expected completes by Wed: ≈420 (simulated)<br>• Results land on the dashboard tab, marked as a separate “AI &amp; jobs” wave</div></div>`};
+  const outTabs=[['scen','Scenarios','a1'],['out','Outreach plan','a3'],['brief','Weekly brief','a4'],['pulse','Pulse','a2']].filter(t=>R.done[t[2]]);
+  if(outTabs.length&&!outTabs.find(t=>t[0]===R.tab))R.tab=outTabs[0][0];
+  el.innerHTML=`<div class="flow">
+   <div class="st simm">1 Listen<small>News, forums, search · simulated</small></div>
+   <div class="st simm">2 Alert<small>Shift + bot check · simulated</small></div>
+   <div class="st">3 Human decides<small>Analyst approves</small></div>
+   <div class="st">4 AI executes<small>Scenarios, outreach, brief</small></div>
+   <div class="st">5 Pulse game<small>Measures what people do</small></div>
+   <div class="st">6 Weighted results<small>Policymaker dashboard</small></div></div>
+  <div class="panel alert"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pulse" style="background:#ffd166"></span><span class="pill warn">AMBER ALERT · simulated</span><span class="sub">Sat 5 Dec, 6:12am AWST</span></div>
+   <h2 style="margin-top:10px">AI and jobs: negative sentiment up 14 points in a week</h2><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span class="chip" style="background:rgba(255,93,115,.15);color:#ff5d73">61% → 75% negative</span><span class="chip" style="background:rgba(255,200,60,.16);color:#ffd166">3.4× normal volume</span><span class="chip" style="background:rgba(78,168,255,.16);color:#4ea8ff">Confidence: medium</span></div>
+      <div class="grid" style="margin-top:10px"><div>${lineSvg()}</div>
+   <div><h3>Is it real?</h3>
+    <div class="chk"><span class="pill ok">Pass</span><span>Bots: 12% of posts removed, shift survives (81% → 75%)</span></div>
+    <div class="chk"><span class="pill warn">Caution</span><span>One news story drives 61% of volume (fictional). May fade.</span></div>
+    <div class="chk"><span class="pill ok">Pass</span><span>Shift appears in 3 of 4 source types</span></div>
+    <div class="chk"><span class="pill bad">Gap</span><span>Online voices skew young and metro. Older and regional people unheard.</span></div></div></div></div>
+  <div class="panel"><h2>Recommended response <span class="pill ink">You decide · AI executes</span></h2>
+   <div style="margin-top:10px">${[['a1','Draft 4 new scenario cards on AI and jobs','AI writes them, a human reviews wording before anything goes live.'],['a2','Schedule a 3-minute “AI & jobs” pulse to the standing panel','Quota-selected so thin groups are filled first.'],['a3','Plan outreach to the thinnest groups','So the pulse is not dominated by the usual voices.'],['a4','Draft this week’s brief for AITAI analysts','Numbers pulled from the live dashboard.']].map(([k,t,d])=>`<label class="chk"><input type="checkbox" data-a="${k}" ${R.sel[k]?'checked':''} ${R.approved?'disabled':''}><span><b>${t}</b><div class="sub">${d}</div></span></label>`).join('')}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-go sm" id="approve" ${R.approved?'disabled':''}>Approve selected &amp; let AI execute</button><button class="btn b-gr sm" id="reject" ${R.approved?'disabled':''}>Ask for more evidence instead</button>${R.approved&&!R.running?'<button class="btn b-gr sm" id="rr">Reset demo</button>':''}</div>
+   ${R.log.length?`<div class="lbl">AI execution log</div><div class="log" id="log">${esc(R.log.join('\n'))}</div>`:''}
+  </div>
+  ${outTabs.length?`<div class="panel"><h2>What the AI produced</h2><div class="sub">Approved by policy analyst · 6:40am AWST</div><div class="tabs2" style="margin-top:8px">${outTabs.map(t=>`<button class="btn sm ${R.tab===t[0]?'b-ink':'b-gr'}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>${outputs[R.tab]}</div>`:''}`;
+  el.querySelectorAll('[data-a]').forEach(c=>c.onchange=()=>{R.sel[c.dataset.a]=c.checked});
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.t;renderRadar()});
+  const ap=$('#approve');if(ap)ap.onclick=runActions;
+  const rj=$('#reject');if(rj)rj.onclick=()=>{R.log=['Analyst asked for more evidence. Radar keeps watching and will re-alert if the shift holds for 3 more days.'];renderRadar()};
+  const rr=$('#rr');if(rr)rr.onclick=()=>{R.approved=false;R.log=[];R.done={};renderRadar()};
+}
+const STEPS={a1:['Reading 9,840 flagged posts for the main worries…','Writing 4 scenarios at Year 8 reading level…','Checking wording for leading language… passed','Queued 3 translations for native-speaker review'],
+a2:['Selecting panel members by quota…','Scheduling for Mon 7 Dec, 9:00am AWST…','Setting reminders to a maximum of one…'],
+a3:['Finding the thinnest groups in the live data…','Matching partner channels…','Drafting outreach messages for human approval…'],
+a4:['Pulling weighted results from the dashboard…','Writing the brief with every number linked…','Flagging caveats and limits…']};
+async function runActions(){
+  const picks=['a1','a2','a3','a4'].filter(k=>R.sel[k]);if(!picks.length)return;
+  R.approved=true;R.running=true;R.log=['✔ Human approval recorded: '+picks.length+' action(s).'];renderRadar();
+  for(const k of picks){for(const s of STEPS[k]){await new Promise(r=>setTimeout(r,650));R.log.push('… '+s);renderRadar();$('#log').scrollTop=1e6}
+    R.log.push('✔ Done: '+({a1:'scenarios drafted',a2:'pulse scheduled',a3:'outreach plan ready',a4:'brief drafted'})[k]);R.done[k]=true;renderRadar()}
+  R.running=false;R.log.push('All actions complete. Review the outputs below.');renderRadar();
+}
+
+
+/* ============ boot ============ */
+renderGame();route();Store.init();StoreD.init();
+</script></body></html>
